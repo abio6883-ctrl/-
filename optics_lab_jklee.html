@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>빛의 경로 실험실 — 중학교 2학년 과학 | made by jk lee</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#f0ede6;color:#222;min-height:100vh}
+header{background:#1a2a3a;color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+header h1{font-size:18px;font-weight:600;letter-spacing:-0.3px}
+header .sub{font-size:12px;color:#aab8c8}
+.main-tabs{display:flex;gap:0;background:#243447;border-bottom:2px solid #3a5a7a}
+.main-tab{padding:11px 20px;color:#aab8c8;cursor:pointer;font-size:13px;font-weight:500;border-bottom:3px solid transparent;transition:all .18s;white-space:nowrap}
+.main-tab:hover{color:#fff;background:rgba(255,255,255,0.06)}
+.main-tab.on{color:#fff;border-bottom-color:#4fc3f7;background:rgba(255,255,255,0.05)}
+.panel{display:none;padding:16px}
+.panel.on{display:block}
+.sub-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.sub-tab{padding:6px 14px;border-radius:16px;border:1px solid #c8d4e0;background:#fff;color:#555;cursor:pointer;font-size:12px;transition:all .15s}
+.sub-tab:hover{background:#e8f4fd;border-color:#5599cc}
+.sub-tab.on{background:#1a6fa8;color:#fff;border-color:#1a6fa8;font-weight:500}
+canvas{display:block;width:100%;border-radius:10px;border:1px solid #ccd8e4;background:#f9f8f3}
+.ctrls{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.cl{font-size:12px;color:#555;white-space:nowrap}
+.cl b{color:#1a2a3a;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;height:5px;background:#c0d4e8;border-radius:3px;outline:none;cursor:pointer;flex:1;min-width:80px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:#1a6fa8;border-radius:50%;cursor:pointer}
+.info-box{background:#fff;border-left:4px solid #4fc3f7;border-radius:0 8px 8px 0;padding:10px 14px;margin-top:10px;font-size:12px;color:#444;line-height:1.8;box-shadow:0 1px 4px rgba(0,0,0,0.07)}
+.info-box b{color:#1a2a3a;font-weight:600}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;align-items:center;justify-content:space-between}
+.leg-group{display:flex;gap:12px;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:#555}
+.ldot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.credit-bar{text-align:right;font-size:11px;color:#999;font-style:italic;padding:6px 4px 0}
+footer{background:#1a2a3a;color:#667;font-size:11px;padding:10px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;margin-top:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>빛의 경로 실험실</h1>
+    <div class="sub">중학교 2학년 과학 · 빛과 파동</div>
+  </div>
+  <div style="font-size:12px;color:#7a9bb8">made by jk lee</div>
+</header>
+
+<div class="main-tabs">
+  <div class="main-tab on" onclick="switchMain(0)">① 빛의 경로 기초</div>
+  <div class="main-tab" onclick="switchMain(1)">② 물체의 상 원리</div>
+  <div class="main-tab" onclick="switchMain(2)">③ 물속 물체 굴절</div>
+</div>
+
+<!-- ===== PANEL 0: 빛의 경로 기초 ===== -->
+<div class="panel on" id="p0">
+<div class="sub-tabs" id="tabs0"></div>
+<canvas id="cv0" height="360"></canvas>
+<div class="ctrls" id="ctrls0"></div>
+<div class="info-box" id="info0"></div>
+<div class="legend"><div class="leg-group" id="leg0"></div></div>
+<div class="credit-bar">made by jk lee</div>
+</div>
+
+<!-- ===== PANEL 1: 물체의 상 원리 ===== -->
+<div class="panel" id="p1">
+<div class="sub-tabs" id="tabs1"></div>
+<canvas id="cv1" height="400"></canvas>
+<div class="ctrls" id="ctrls1"></div>
+<div class="info-box" id="info1"></div>
+<div class="legend"><div class="leg-group" id="leg1"></div></div>
+<div class="credit-bar">made by jk lee</div>
+</div>
+
+<!-- ===== PANEL 2: 물속 물체 굴절 ===== -->
+<div class="panel" id="p2">
+<canvas id="cv2" height="440"></canvas>
+<div class="ctrls">
+  <span class="cl">수심: <b id="lbl_d">90</b></span>
+  <input type="range" min="50" max="150" step="1" value="90" oninput="sv2.depth=+this.value;document.getElementById('lbl_d').textContent=this.value">
+  <span class="cl">물체 위치: <b id="lbl_p">40</b>%</span>
+  <input type="range" min="15" max="70" step="1" value="40" oninput="sv2.pos=+this.value;document.getElementById('lbl_p').textContent=this.value">
+  <span class="cl">눈 위치: <b id="lbl_e">72</b>%</span>
+  <input type="range" min="50" max="90" step="1" value="72" oninput="sv2.eye=+this.value;document.getElementById('lbl_e').textContent=this.value">
+</div>
+<div class="info-box">
+  <b>물속 물체를 보는 원리 (굴절)</b>: 물속 물체에서 반사된 빛이 ① 물속을 이동하다가 ② 수면(물→공기 경계)에서 법선으로부터 멀어지는 방향으로 꺾이고 ③ 공기 중에서 눈에 들어옵니다. 뇌는 빛이 직선으로 왔다고 인식하므로, 물체가 <b>실제보다 얕고 옆으로 치우친 위치</b>에 있는 것처럼 보입니다 (허상). 물의 굴절률 n ≈ 1.33.
+</div>
+<div class="legend">
+  <div class="leg-group">
+    <div class="leg"><div class="ldot" style="background:#42aaff"></div>실제 광선 경로</div>
+    <div class="leg"><div class="ldot" style="background:#f87171"></div>허상 방향(점선)</div>
+    <div class="leg"><div class="ldot" style="background:#FFD000"></div>광원→물체</div>
+    <div class="leg"><div class="ldot" style="background:#4caf50"></div>뇌 신호</div>
+  </div>
+  <div style="font-size:11px;color:#999;font-style:italic">made by jk lee</div>
+</div>
+</div>
+
+<footer>
+  <span>빛의 경로 실험실 · 중학교 2학년 과학</span>
+  <span>made by jk lee</span>
+</footer>
+
+<script>
+// ===================== COMMON UTILS =====================
+function mkCanvas(id){
+  const c=document.getElementById(id);
+  const ct=c.getContext('2d');
+  return {c,ct};
+}
+function rz(c,H){
+  const dpr=window.devicePixelRatio||1;
+  const W=c.offsetWidth;
+  c.width=W*dpr; c.height=H*dpr;
+  const ct=c.getContext('2d');
+  ct.scale(dpr,dpr);
+  return {W,H,ct};
+}
+function lerp(a,b,p){return a+(b-a)*p}
+function seg(ct,x1,y1,x2,y2,col,lw=1.5,al=1,dash=[]){
+  ct.save();ct.globalAlpha=al;ct.strokeStyle=col;ct.lineWidth=lw;ct.setLineDash(dash);
+  ct.beginPath();ct.moveTo(x1,y1);ct.lineTo(x2,y2);ct.stroke();ct.setLineDash([]);ct.restore();
+}
+function arr(ct,x1,y1,x2,y2,col,lw=2,al=1){
+  ct.save();ct.globalAlpha=al;ct.strokeStyle=col;ct.fillStyle=col;ct.lineWidth=lw;
+  ct.beginPath();ct.moveTo(x1,y1);ct.lineTo(x2,y2);ct.stroke();
+  const a=Math.atan2(y2-y1,x2-x1);
+  ct.beginPath();ct.moveTo(x2,y2);
+  ct.lineTo(x2-11*Math.cos(a-.42),y2-11*Math.sin(a-.42));
+  ct.lineTo(x2-11*Math.cos(a+.42),y2-11*Math.sin(a+.42));
+  ct.closePath();ct.fill();ct.restore();
+}
+function dot(ct,x,y,r,col,al=1){
+  ct.save();ct.globalAlpha=al;ct.fillStyle=col;
+  ct.beginPath();ct.arc(x,y,r,0,Math.PI*2);ct.fill();ct.restore();
+}
+function lbl(ct,s,x,y,col='#333',sz=11,al='left',bold=false){
+  ct.save();ct.fillStyle=col;ct.font=`${bold?'600 ':''}${sz}px 'Malgun Gothic',sans-serif`;
+  ct.textAlign=al;ct.textBaseline='middle';ct.fillText(s,x,y);ct.restore();
+}
+function mvDot(ct,x1,y1,x2,y2,p,col,r=4.5){
+  dot(ct,lerp(x1,x2,p),lerp(y1,y2,p),r,col,0.95);
+}
+function multiDot(ct,segs,prog,col,r=4.5){
+  const n=segs.length,sc=prog*n,i=Math.min(Math.floor(sc),n-1),pp=sc-i;
+  const[a,b,c,d]=segs[i];mvDot(ct,a,b,c,d,pp,col,r);
+}
+function normalLine(ct,x,y1,y2){
+  seg(ct,x,y1,x,y2,'rgba(80,80,80,0.25)',1,[5,4]);
+  lbl(ct,'법선',x+4,y1+12,'#888',10);
+}
+function eyeShape(ct,ex,ey,ew=50,eh=30){
+  ct.save();
+  ct.fillStyle='#fffbf0';ct.strokeStyle='#bbb';ct.lineWidth=1.5;
+  ct.beginPath();ct.ellipse(ex,ey,ew,eh,0,0,Math.PI*2);ct.fill();ct.stroke();
+  ct.fillStyle='#3a6faa';ct.beginPath();ct.arc(ex-ew*.4,ey,eh*.62,0,Math.PI*2);ct.fill();
+  ct.fillStyle='#111';ct.beginPath();ct.arc(ex-ew*.4,ey,eh*.34,0,Math.PI*2);ct.fill();
+  ct.fillStyle='rgba(100,180,255,0.22)';ct.strokeStyle='#88bbdd';ct.lineWidth=1;
+  ct.beginPath();ct.ellipse(ex-ew+7,ey,11,eh*.68,0,-Math.PI/2,Math.PI/2);ct.fill();ct.stroke();
+  ct.restore();
+}
+function sunShape(ct,sx,sy,r=16){
+  ct.fillStyle='#FFCC00';ct.strokeStyle='#cc9900';ct.lineWidth=1.5;
+  ct.beginPath();ct.arc(sx,sy,r,0,Math.PI*2);ct.fill();ct.stroke();
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;seg(ct,sx+Math.cos(a)*(r+3),sy+Math.sin(a)*(r+3),sx+Math.cos(a)*(r+10),sy+Math.sin(a)*(r+10),'#FFCC00',1.5);}
+}
+
+// ===================== PANEL 0: 기초 =====================
+const sc0=[
+  {id:'self',label:'광원 자체 발광',
+   info:'<b>광원(광원체)</b>: 태양·전구처럼 스스로 빛을 내는 물체. 빛 입자(광자)가 사방으로 방출되어 눈에 직접 들어옵니다.',
+   legend:[{col:'#FFD000',l:'광원 방출 광선'},{col:'#4caf50',l:'눈→뇌 신호'}],
+   ctrls:[],draw:drawSelf0},
+  {id:'refl',label:'반사 (입사=반사각)',
+   info:'<b>반사의 법칙</b>: 입사각 = 반사각. 빛은 표면에서 같은 각도로 튕겨 나옵니다. 슬라이더로 각도를 바꿔보세요.',
+   legend:[{col:'#FFD000',l:'입사광'},{col:'#FF8800',l:'반사광'},{col:'rgba(80,80,80,0.4)',l:'법선(점선)'}],
+   ctrls:[{id:'ang0',label:'입사각',min:10,max:75,val:40,unit:'°'}],draw:drawRefl0},
+  {id:'mirror',label:'거울 · 허상',
+   info:'<b>거울(정반사)</b>: 반사된 빛을 역방향으로 연장하면 거울 뒤쪽에 <b>허상</b>이 생깁니다. 좌우가 바뀌고 크기는 같습니다.',
+   legend:[{col:'#FFD000',l:'물체→거울 광선'},{col:'#FF8800',l:'거울→눈 반사광'},{col:'#f87171',l:'허상(점선)'}],
+   ctrls:[],draw:drawMirror0},
+  {id:'refr',label:'물속 굴절',
+   info:'<b>굴절</b>: 빛이 물→공기로 나올 때 속도가 빨라지며 꺾입니다. 눈은 직선으로 연장하므로 물체가 <b>실제보다 얕게</b> 보입니다.',
+   legend:[{col:'#42aaff',l:'굴절광(실제 경로)'},{col:'#f87171',l:'허상 방향(점선)'}],
+   ctrls:[{id:'dep0',label:'수심',min:40,max:130,val:80,unit:''}],draw:drawRefr0},
+  {id:'tir',label:'전반사',
+   info:'<b>전반사</b>: 입사각 ≥ 임계각(물/공기 ≈49°)이면 빛이 공기로 나오지 못하고 완전히 반사됩니다. 광섬유·내시경의 원리.',
+   legend:[{col:'#42aaff',l:'입사광'},{col:'#FF8800',l:'전반사 광선'}],
+   ctrls:[{id:'ta0',label:'입사각',min:15,max:75,val:35,unit:'°'}],draw:drawTIR0},
+  {id:'eye',label:'눈의 구조',
+   info:'<b>눈의 시각 경로</b>: 빛 → 각막(1차 굴절) → 동공(조리개) → 수정체(볼록렌즈) → 망막(도립상) → 시신경 → 뇌(최종 인식)',
+   legend:[{col:'#FFD000',l:'입사 광선'},{col:'#4caf50',l:'시신경→뇌 신호'}],
+   ctrls:[],draw:drawEye0},
+];
+let cur0=sc0[0];
+const sv0={ang0:40,dep0:80,ta0:35};
+let t0=0;
+
+function buildTabs0(){
+  const el=document.getElementById('tabs0');el.innerHTML='';
+  sc0.forEach(s=>{
+    const b=document.createElement('button');b.className='sub-tab'+(s===cur0?' on':'');
+    b.textContent=s.label;b.onclick=()=>{cur0=s;buildUI0();};el.appendChild(b);
+  });
+}
+function buildUI0(){
+  buildTabs0();
+  document.getElementById('ctrls0').innerHTML=cur0.ctrls.map(c=>`
+    <span class="cl">${c.label}: <b id="lb0_${c.id}">${sv0[c.id]}${c.unit}</b></span>
+    <input type="range" min="${c.min}" max="${c.max}" step="1" value="${sv0[c.id]}"
+      oninput="sv0['${c.id}']=+this.value;document.getElementById('lb0_${c.id}').textContent=this.value+'${c.unit}'">`).join('');
+  document.getElementById('info0').innerHTML=cur0.info;
+  document.getElementById('leg0').innerHTML=cur0.legend.map(l=>`<div class="leg"><div class="ldot" style="background:${l.col}"></div>${l.l}</div>`).join('');
+  t0=0;
+}
+
+function drawSelf0(ct,W,H,t){
+  ct.fillStyle='#f9f8f3';ct.fillRect(0,0,W,H);
+  const bx=W*.38,by=H*.45;
+  for(let i=0;i<12;i++){
+    const angle=i*Math.PI*2/12;
+    const prog=((t*.6+i/12)%1);
+    const r=20+prog*110;
+    const al=prog<0.7?prog/0.7:(1-prog)/0.3;
+    dot(ct,bx+Math.cos(angle)*r,by+Math.sin(angle)*r,3.5,'#FFD000',al*.9);
+    if(prog>0.05){seg(ct,bx+Math.cos(angle)*18,by+Math.sin(angle)*18,bx+Math.cos(angle)*r,by+Math.sin(angle)*r,'#FFD000',1.5,al*.35);}
+  }
+  ct.fillStyle='#FFCC00';ct.strokeStyle='#cc9900';ct.lineWidth=2;
+  ct.beginPath();ct.arc(bx,by,17,0,Math.PI*2);ct.fill();ct.stroke();
+  ct.fillStyle='#fff';ct.font='16px serif';ct.textAlign='center';ct.textBaseline='middle';ct.fillText('★',bx,by);
+  lbl(ct,'광원 (전구/태양)',bx,by+36,'#333',12,'center');
+  const eyX=W*.78,eyY=H*.45;
+  const prog2=(t*.6)%1;
+  dot(ct,lerp(bx+18,eyX-50,prog2),lerp(by,eyY,prog2),4,'#FFD000',0.95);
+  seg(ct,bx+18,by,eyX-50,eyY,'#FFD000',1.5,0.2);
+  eyeShape(ct,eyX,eyY);
+  lbl(ct,'눈',eyX,eyY+42,'#333',11,'center');
+  arr(ct,eyX+14,eyY-4,eyX+68,eyY-18,'#4caf50',2);
+  lbl(ct,'뇌',eyX+73,eyY-18,'#4caf50',11);
+  lbl(ct,'자체 발광 → 빛이 직접 눈에 들어옴',W*.5,H*.88,'#888',11,'center');
+}
+
+function drawRefl0(ct,W,H,t){
+  const surfY=H*.58;
+  ct.fillStyle='#d8eeff';ct.fillRect(0,0,W,surfY);
+  ct.fillStyle='#e8d8a8';ct.fillRect(0,surfY,W,H-surfY);
+  seg(ct,0,surfY,W,surfY,'rgba(0,0,0,0.12)',1);
+  const ang=(sv0.ang0||40)*Math.PI/180;
+  const hitX=W*.48,hitY=surfY;
+  normalLine(ct,hitX,surfY-85,surfY+32);
+  sunShape(ct,58,54);
+  const p1=(t*.5)%1;
+  mvDot(ct,62,58,hitX,hitY,p1,'#FFD000');
+  seg(ct,62,58,hitX,hitY,'#FFD000',1.5,0.35);
+  arr(ct,62,58,hitX,hitY,'#FFD000',2,0.7);
+  const refX=hitX+Math.sin(ang)*(160),refY=hitY-Math.cos(ang)*160;
+  const p2=(t*.5+0.5)%1;
+  mvDot(ct,hitX,hitY,refX,refY,p2,'#FF8800');
+  seg(ct,hitX,hitY,refX,refY,'#FF8800',1.5,0.35);
+  arr(ct,hitX,hitY,refX,refY,'#FF8800',2,0.7);
+  eyeShape(ct,refX+30,refY-4,44,27);
+  lbl(ct,'눈',refX+30,refY+30,'#333',11,'center');
+  const ia=Math.round(sv0.ang0||40);
+  lbl(ct,`입사각 ${ia}°`,hitX-65,surfY-35,'#FFD000',11,'center');
+  lbl(ct,`반사각 ${ia}°`,hitX+62,surfY-35,'#FF8800',11,'center');
+  dot(ct,hitX,hitY,5,'#fff',0.9);
+  lbl(ct,'입사각 = 반사각 (반사의 법칙)',W*.5,H*.89,'#666',11,'center',true);
+}
+
+function drawMirror0(ct,W,H,t){
+  ct.fillStyle='#f9f8f3';ct.fillRect(0,0,W,H);
+  const mx=W*.52;
+  ct.fillStyle='#8ab8d0';ct.fillRect(mx-7,25,14,H-50);
+  for(let i=0;i<6;i++){ct.fillStyle='rgba(255,255,255,0.3)';ct.fillRect(mx-3,35+i*48,5,22);}
+  lbl(ct,'거울',mx+14,H*.5,'#444',12,'center');
+  const objX=mx-145,objY=H*.45;
+  ct.fillStyle='#4a90d9';ct.beginPath();ct.arc(objX,objY,14,0,Math.PI*2);ct.fill();
+  ct.fillStyle='#fff';ct.font='13px serif';ct.textAlign='center';ct.textBaseline='middle';ct.fillText('★',objX,objY);
+  lbl(ct,'물체',objX,objY+28,'#333',11,'center');
+  const eyX=mx-215,eyY=H*.3;
+  eyeShape(ct,eyX,eyY,42,26);lbl(ct,'눈',eyX,eyY+38,'#333',11,'center');
+  const h1=H*.35,h2=H*.56;
+  const p1=(t*.45)%1;
+  mvDot(ct,objX,objY-5,mx,h1,p1,'#FFD000',3.5);
+  mvDot(ct,objX,objY+5,mx,h2,p1,'#FFD000',3.5);
+  seg(ct,objX,objY-5,mx,h1,'#FFD000',1.8,0.35);seg(ct,objX,objY+5,mx,h2,'#FFD000',1.8,0.35);
+  arr(ct,objX,objY-5,mx,h1,'#FFD000',1.8,0.6);arr(ct,objX,objY+5,mx,h2,'#FFD000',1.8,0.6);
+  const p2=(t*.45+0.5)%1;
+  mvDot(ct,mx,h1,eyX+42,eyY-10,p2,'#FF8800',3.5);
+  mvDot(ct,mx,h2,eyX+42,eyY+10,p2,'#FF8800',3.5);
+  seg(ct,mx,h1,eyX+42,eyY-10,'#FF8800',1.8,0.35);seg(ct,mx,h2,eyX+42,eyY+10,'#FF8800',1.8,0.35);
+  arr(ct,mx,h1,eyX+42,eyY-10,'#FF8800',1.8,0.6);arr(ct,mx,h2,eyX+42,eyY+10,'#FF8800',1.8,0.6);
+  const vx=mx+(mx-objX);
+  ct.save();ct.globalAlpha=0.38;ct.fillStyle='#4a90d9';ct.beginPath();ct.arc(vx,objY,14,0,Math.PI*2);ct.fill();ct.restore();
+  ct.fillStyle='rgba(255,255,255,0.25)';ct.font='13px serif';ct.textAlign='center';ct.textBaseline='middle';ct.fillText('★',vx,objY);
+  lbl(ct,'허상',vx,objY+28,'#f87171',11,'center',true);
+  ct.save();ct.setLineDash([5,4]);ct.strokeStyle='#f87171';ct.lineWidth=1.2;ct.globalAlpha=0.5;
+  ct.beginPath();ct.moveTo(mx,h1);ct.lineTo(vx,objY);ct.stroke();
+  ct.beginPath();ct.moveTo(mx,h2);ct.lineTo(vx,objY);ct.stroke();
+  ct.restore();
+  lbl(ct,'반사광 역방향 연장 → 거울 뒤 허상',W*.5,H*.9,'#666',11,'center');
+}
+
+function drawRefr0(ct,W,H,t){
+  const waterY=H*.4;
+  ct.fillStyle='#d6edff';ct.fillRect(0,0,W,waterY);
+  ct.fillStyle='#9fd0ee';ct.fillRect(0,waterY,W,H-waterY);
+  ct.fillStyle='rgba(100,160,210,0.15)';ct.fillRect(0,waterY,W,H-waterY);
+  lbl(ct,'공기 (n = 1.0)',14,waterY-16,'#666',10);
+  lbl(ct,'물 속 (n ≈ 1.33)',14,waterY+16,'#185FA5',10);
+  const depth=sv0.dep0||80;
+  const objX=W*.4,objY=waterY+depth;
+  ct.fillStyle='#e85d30';ct.beginPath();ct.arc(objX,objY,12,0,Math.PI*2);ct.fill();
+  lbl(ct,'실제 위치',objX,objY+24,'#c04010',11,'center',true);
+  const surfX=objX+28,surfY=waterY;
+  normalLine(ct,surfX,surfY-65,surfY+50);
+  const inAng=Math.atan2(surfX-objX,surfY-objY);
+  const sinOut=1.33*Math.sin(inAng);
+  const outAng=Math.asin(Math.min(1,sinOut));
+  const airLen=100;
+  const airX=surfX+Math.sin(outAng)*airLen,airY=surfY-Math.cos(outAng)*airLen;
+  const prog=(t*.5)%1;
+  if(prog<.5) mvDot(ct,objX,objY,surfX,surfY,prog*2,'#42aaff');
+  else mvDot(ct,surfX,surfY,airX,airY,(prog-.5)*2,'#42aaff');
+  arr(ct,objX,objY,surfX,surfY,'#42aaff',2.5);
+  arr(ct,surfX,surfY,airX,airY,'#42aaff',2.5);
+  eyeShape(ct,airX+35,airY-5,42,26);lbl(ct,'눈',airX+35,airY+32,'#333',11,'center');
+  const appY=waterY+depth*0.62,appX=surfX+(objX-surfX)*0.25;
+  ct.save();ct.globalAlpha=0.4;ct.fillStyle='#f87171';ct.beginPath();ct.arc(appX,appY,10,0,Math.PI*2);ct.fill();ct.restore();
+  lbl(ct,'보이는 위치(허상)',appX+14,appY,'#f87171',10,'left');
+  seg(ct,airX,airY,appX,appY+8,'#f87171',1.5,0.5,[5,4]);
+  lbl(ct,'실제보다 얕고 옆으로 이동해 보임',W*.5,H*.92,'#666',10,'center');
+}
+
+function drawTIR0(ct,W,H,t){
+  const waterY=H*.42;
+  ct.fillStyle='#d6edff';ct.fillRect(0,0,W,waterY);
+  ct.fillStyle='#9fd0ee';ct.fillRect(0,waterY,W,H-waterY);
+  lbl(ct,'공기',14,waterY-14,'#666',10);lbl(ct,'물 속',14,waterY+14,'#185FA5',10);
+  const ang=(sv0.ta0||35)*Math.PI/180;
+  const isTIR=(sv0.ta0||35)>=49;
+  const surfX=W*.5,surfY=waterY;
+  normalLine(ct,surfX,surfY-80,surfY+65);
+  const srcLen=115;
+  const srcX=surfX-Math.sin(ang)*srcLen,srcY=surfY+Math.cos(ang)*srcLen;
+  ct.fillStyle='#4fc3f7';ct.beginPath();ct.arc(srcX,srcY+10,12,0,Math.PI*2);ct.fill();
+  ct.fillStyle='#fff';ct.font='bold 11px sans-serif';ct.textAlign='center';ct.textBaseline='middle';ct.fillText('🐟',srcX,srcY+10);
+  const prog=(t*.5)%1;
+  mvDot(ct,srcX,srcY,surfX,surfY,prog,'#42aaff');
+  arr(ct,srcX,srcY,surfX,surfY,'#42aaff',2.5);
+  if(!isTIR){
+    const sinT=1.33*Math.sin(ang);
+    const outAng=Math.asin(Math.min(1,sinT));
+    const rx=surfX+Math.sin(outAng)*90,ry=surfY-Math.cos(outAng)*90;
+    const p2=(t*.5+0.5)%1;
+    mvDot(ct,surfX,surfY,rx,ry,p2,'#42aaff',3);
+    arr(ct,surfX,surfY,rx,ry,'#42aaff',1.8,0.6);
+    lbl(ct,'굴절광',rx+6,ry,'#42aaff',10);
+    const reflX=surfX+Math.sin(ang)*85,reflY=surfY+Math.cos(ang)*85;
+    arr(ct,surfX,surfY,reflX,reflY,'#FF8800',1.5,0.5);
+    lbl(ct,'부분 반사',reflX+6,reflY+5,'#FF8800',10);
+    lbl(ct,`입사각 ${sv0.ta0}° < 임계각 49° → 일부 굴절`,W*.5,H*.9,'#666',10,'center');
+  } else {
+    const reflX=surfX+Math.sin(ang)*115,reflY=surfY+Math.cos(ang)*115;
+    const p2=(t*.5+0.5)%1;
+    mvDot(ct,surfX,surfY,reflX,reflY,p2,'#FF8800',5);
+    arr(ct,surfX,surfY,reflX,reflY,'#FF8800',3);
+    lbl(ct,'전반사!',reflX+8,reflY,'#c62828',13,'left',true);
+    ct.fillStyle='rgba(255,100,60,0.1)';ct.fillRect(surfX-150,surfY-27,300,25);
+    ct.strokeStyle='#f87171';ct.lineWidth=0.8;ct.strokeRect(surfX-150,surfY-27,300,25);
+    lbl(ct,'빛이 수면을 뚫지 못함!',surfX,surfY-15,'#c62828',11,'center',true);
+    lbl(ct,`입사각 ${sv0.ta0}° ≥ 임계각 49° → 전반사`,W*.5,H*.9,'#c62828',10,'center',true);
+  }
+}
+
+function drawEye0(ct,W,H,t){
+  ct.fillStyle='#f9f8f3';ct.fillRect(0,0,W,H);
+  const cx2=W*.5,cy=H*.48,ew=88,eh=55;
+  ct.fillStyle='#fffaf0';ct.strokeStyle='#ccc';ct.lineWidth=2;
+  ct.beginPath();ct.ellipse(cx2,cy,ew,eh,0,0,Math.PI*2);ct.fill();ct.stroke();
+  ct.fillStyle='rgba(100,180,255,0.22)';ct.strokeStyle='#88bbdd';ct.lineWidth=1.5;
+  ct.beginPath();ct.ellipse(cx2-ew+9,cy,14,eh*.72,0,-Math.PI/2,Math.PI/2);ct.fill();ct.stroke();
+  ct.fillStyle='rgba(180,215,255,0.28)';ct.strokeStyle='#6aabdd';ct.lineWidth=1;
+  ct.beginPath();ct.ellipse(cx2-5,cy,11,eh*.55,0,0,Math.PI*2);ct.fill();ct.stroke();
+  ct.fillStyle='rgba(255,140,70,0.28)';ct.beginPath();ct.arc(cx2,cy,ew-5,0.55,5.72);ct.fill();
+  ct.fillStyle='#3a6faa';ct.beginPath();ct.arc(cx2-ew*.42,cy,eh*.62,0,Math.PI*2);ct.fill();
+  ct.fillStyle='#111';ct.beginPath();ct.arc(cx2-ew*.42,cy,eh*.34,0,Math.PI*2);ct.fill();
+  ct.fillStyle='#cc9944';ct.fillRect(cx2+ew-8,cy-6,14,12);
+  lbl(ct,'각막',cx2-ew-14,cy,'#444',10,'right');
+  lbl(ct,'수정체',cx2-5,cy+eh+10,'#444',10,'center');
+  lbl(ct,'망막',cx2+ew-4,cy+22,'#444',10,'left');
+  lbl(ct,'동공',cx2-ew*.42,cy+eh+10,'#444',10,'center');
+  lbl(ct,'시신경',cx2+ew+8,cy,'#444',10,'left');
+  const offs=[-18,0,18];
+  offs.forEach((dy,i)=>{
+    const srcX=38,srcY=cy+dy;
+    const phases=[[srcX,srcY,cx2-ew+9,srcY],[cx2-ew+9,srcY,cx2-5,srcY],[cx2-5,srcY,cx2+ew-10,cy]];
+    const prog=((t*.38+i*.33)%1);
+    const n=3,sc=prog*n,ii=Math.min(Math.floor(sc),n-1),pp=sc-ii;
+    const[a,b,c,d]=phases[ii];mvDot(ct,a,b,c,d,pp,'#FFD000',3.5);
+    seg(ct,srcX,srcY,cx2-ew+9,srcY,'#FFD000',1.2,0.25);
+    seg(ct,cx2-5,srcY,cx2+ew-10,cy,'rgba(100,200,100,0.4)',1.2);
+    arr(ct,srcX,srcY,cx2-ew+2,srcY,'#FFD000',1.5,0.55);
+  });
+  ct.fillStyle='#FFCC00';ct.strokeStyle='#cc9900';ct.lineWidth=1.5;
+  ct.beginPath();ct.arc(28,cy,15,0,Math.PI*2);ct.fill();ct.stroke();
+  ct.fillStyle='#fff';ct.font='14px serif';ct.textAlign='center';ct.textBaseline='middle';ct.fillText('★',28,cy);
+  lbl(ct,'광원',28,cy+28,'#333',10,'center');
+  arr(ct,cx2+ew+6,cy,cx2+ew+60,cy,'#4caf50',1.8,0.55);
+  ct.font='22px serif';ct.textAlign='center';ct.fillText('🧠',cx2+ew+78,cy);
+  lbl(ct,'뇌',cx2+ew+78,cy+26,'#333',10,'center');
+  lbl(ct,'각막 → 동공 → 수정체 → 망막 → 시신경 → 뇌',W*.5,H*.92,'#666',10,'center');
+}
+
+// ===================== PANEL 1: 상의 원리 =====================
+const sc1=[
+  {id:'diffuse',label:'난반사 → 눈',
+   info:'<b>난반사(확산반사)</b>: 표면이 거칠면 빛이 여러 방향으로 흩어집니다. 어느 방향에서도 물체를 볼 수 있는 이유입니다.',
+   legend:[{col:'#FFD000',l:'광원 빛'},{col:'#FF8800',l:'난반사 광선'},{col:'#4caf50',l:'눈에 들어오는 광선'}],
+   ctrls:[],draw:drawDiffuse1},
+  {id:'surface',label:'매끄러운 면',
+   info:'<b>정반사</b>: 매끄러운 표면은 한 방향으로만 반사합니다. 거울처럼 특정 방향에서만 상이 보입니다.',
+   legend:[{col:'#FFD000',l:'입사광'},{col:'#FF8800',l:'반사광(정반사)'}],
+   ctrls:[{id:'ang1',label:'입사각',min:10,max:75,val:40,unit:'°'}],draw:drawSmooth1},
+  {id:'obj2eye',label:'물체→눈 경로',
+   info:'<b>물체를 보는 원리</b>: ① 광원→물체 ② 난반사 ③ 반사광→눈 ④ 뇌 인식. 물체의 각 점에서 반사된 빛이 눈에 모여 상이 만들어집니다.',
+   legend:[{col:'#FFD000',l:'광원→물체'},{col:'#FF8800',l:'반사→눈'},{col:'#4caf50',l:'뇌 신호'}],
+   ctrls:[],draw:drawObj2Eye1},
+  {id:'color1',label:'색의 인식',
+   info:'<b>색은 왜 달라 보일까?</b>: 물체는 특정 파장을 <b>흡수</b>하고 나머지를 <b>반사</b>합니다. 빨간 사과는 빨간 파장만 반사합니다.',
+   legend:[{col:'#f05050',l:'빨간빛 반사'},{col:'#50cc50',l:'초록빛 흡수'},{col:'#5088f0',l:'파란빛 흡수'}],
+   ctrls:[],draw:drawColor1},
+  {id:'lens1',label:'볼록렌즈와 상',
+   info:'<b>볼록렌즈의 상 맺힘</b>: ① 광축 평행 광선→초점 통과 ② 렌즈 중심 통과→직진. 두 광선이 만나는 점에 <b>실상(도립)</b>이 맺힙니다.',
+   legend:[{col:'#FFD000',l:'평행→초점 광선'},{col:'#FF8800',l:'중심 통과 광선'},{col:'#f06060',l:'실상'}],
+   ctrls:[{id:'od1',label:'물체 거리',min:100,max:280,val:180,unit:''}],draw:drawLens1},
+];
+let cur1=sc1[0];
+const sv1={ang1:40,od1:180};
+let t1=0;
+
+function buildTabs1(){
+  const el=document.getElementById('tabs1');el.innerHTML='';
+  sc1.forEach(s=>{
+    const b=document.createElement('button');b.className='sub-tab'+(s===cur1?' on':'');
+    b.textContent=s.label;b.onclick=()=>{cur1=s;buildUI1();};el.appendChild(b);
+  });
+}
+function buildUI1(){
+  buildTabs1();
+  document.getElementById('ctrls1').innerHTML=sc1.find(s=>s===cur1).ctrls.map(c=>`
+    <span class="cl">${c.label}: <b id="lb1_${c.id}">${sv1[c.id]||c.val}${c.unit}</b></span>
+    <input type="range" min="${c.min}" max="${c.max}" step="1" value="${sv1[c.id]||c.val}"
+      oninput="sv1['${c.id}']=+this.value;document.getElementById('lb1_${c.id}').textContent=this.value+'${c.unit}'">`).join('');
+  document.getElementById('info1').innerHTML=cur1.info;
+  document.getElementById('leg1').innerHTML=cur1.legend.map(l=>`<div class="leg"><div class="ldot" style="background:${l.col}"></div>${l.l}</div>`).join('');
+  t1=0;
+}
+
+function drawDiffuse1(ct,W,H,t){
+  ct.fillStyle='#d8eeff';ct.fillRect(0,0,W,H*.55);
+  ct.fillStyle='#e8d8a8';ct.fillRect(0,H*.55,W,H*.45);
+  const objX=W*.42,objBaseY=H*.55;
+  sunShape(ct,60,60);lbl(ct,'태양',60,90,'#333',10,'center');
+  [{x:objX-12,y:objBaseY},{x:objX,y:objBaseY},{x:objX+12,y:objBaseY}].forEach((tg,i)=>{
+    seg(ct,62,64,tg.x,tg.y,'#FFD000',1.2,0.2);
+    const p=((t*.5+i*.33)%1)*.45;
+    mvDot(ct,62,64,tg.x,tg.y,p/.45,'#FFD000',3.2);
+  });
+  ct.fillStyle='#e85d30';ct.fillRect(objX-22,objBaseY-85,44,85);
+  ct.fillStyle='#c04020';ct.fillRect(objX-22,objBaseY-85,44,8);
+  lbl(ct,'물체',objX,objBaseY+16,'#333',12,'center');
+  const eyX=W*.78,eyY=H*.35;
+  eyeShape(ct,eyX,eyY);lbl(ct,'눈',eyX,eyY+42,'#333',11,'center');
+  const dirs=[[-0.8,-0.6],[-0.5,-0.85],[0,-1],[0.5,-0.85],[0.8,-0.6],[1,-0.3]];
+  [{x:objX-18,y:objBaseY-30},{x:objX,y:objBaseY-50},{x:objX+15,y:objBaseY-65}].forEach((pt,pi)=>{
+    dirs.forEach(([dx,dy],di)=>{seg(ct,pt.x,pt.y,pt.x+dx*(50+di*7),pt.y+dy*(50+di*7),'#FF8800',1,0.15);});
+    const p=((t*.45+pi*.33)%1);
+    mvDot(ct,pt.x,pt.y,eyX-50,eyY,p,'#4caf50',4);
+    seg(ct,pt.x,pt.y,eyX-50,eyY,'#4caf50',1.5,0.45,[4,3]);
+    arr(ct,pt.x,pt.y,eyX-50,eyY,'#4caf50',1.8,0.45);
+  });
+  arr(ct,eyX+14,eyY,eyX+68,eyY-14,'#4caf50',2);lbl(ct,'뇌',eyX+73,eyY-14,'#4caf50',11);
+  lbl(ct,'물체 각 점의 반사광이 눈에 모여 상이 만들어짐',W*.5,H*.91,'#666',10,'center');
+}
+
+function drawSmooth1(ct,W,H,t){
+  const surfY=H*.58;
+  ct.fillStyle='#d8eeff';ct.fillRect(0,0,W,surfY);
+  ct.fillStyle='#e8d8a8';ct.fillRect(0,surfY,W,H-surfY);
+  seg(ct,0,surfY,W,surfY,'rgba(0,0,0,0.12)',1);
+  const ang=(sv1.ang1||40)*Math.PI/180;
+  const hitX=W*.48,hitY=surfY;
+  normalLine(ct,hitX,surfY-88,surfY+32);
+  sunShape(ct,58,54);
+  const p1=(t*.5)%1;mvDot(ct,62,58,hitX,hitY,p1,'#FFD000');
+  seg(ct,62,58,hitX,hitY,'#FFD000',1.5,0.35);arr(ct,62,58,hitX,hitY,'#FFD000',2,0.7);
+  const refX=hitX+Math.sin(ang)*155,refY=hitY-Math.cos(ang)*155;
+  const p2=(t*.5+0.5)%1;mvDot(ct,hitX,hitY,refX,refY,p2,'#FF8800');
+  seg(ct,hitX,hitY,refX,refY,'#FF8800',1.5,0.35);arr(ct,hitX,hitY,refX,refY,'#FF8800',2,0.7);
+  eyeShape(ct,refX+30,refY-4,44,27);lbl(ct,'눈',refX+30,refY+30,'#333',11,'center');
+  const ia=Math.round(sv1.ang1||40);
+  lbl(ct,`입사각 ${ia}°`,hitX-60,surfY-35,'#FFD000',11,'center');
+  lbl(ct,`반사각 ${ia}°`,hitX+58,surfY-35,'#FF8800',11,'center');
+  dot(ct,hitX,hitY,5,'#fff',0.9);
+}
+
+function drawObj2Eye1(ct,W,H,t){
+  ct.fillStyle='#d8eeff';ct.fillRect(0,0,W,H*.55);
+  ct.fillStyle='#e8d8a8';ct.fillRect(0,H*.55,W,H*.45);
+  sunShape(ct,55,60);lbl(ct,'광원(태양)',55,90,'#333',10,'center');
+  const objX=W*.38,objBase=H*.55,objH=105;
+  ct.fillStyle='#e85d30';ct.fillRect(objX-20,objBase-objH,40,objH);
+  ct.fillStyle='#c04020';ct.fillRect(objX-20,objBase-objH,40,8);
+  lbl(ct,'물체',objX,objBase+16,'#333',12,'center');
+  const pts=[{x:objX-10,y:objBase-objH+6,col:'#ff6b6b'},{x:objX+8,y:objBase-objH*.6,col:'#ff8c42'},{x:objX-8,y:objBase-objH*.3,col:'#e85d30'},{x:objX+10,y:objBase-20,col:'#cc4820'}];
+  pts.forEach((pt,i)=>{
+    seg(ct,58,64,pt.x,pt.y,'#FFD000',1,0.2);
+    const p1=((t*.45+i*.25)%1);
+    if(p1<0.45) mvDot(ct,58,64,pt.x,pt.y,p1/0.45,'#FFD000',3.2);
+    dot(ct,pt.x,pt.y,3.5,pt.col,0.85);
+  });
+  const eyX=W*.76,eyY=H*.35;
+  eyeShape(ct,eyX,eyY,50,30);lbl(ct,'눈',eyX,eyY+44,'#333',11,'center');
+  pts.forEach((pt,i)=>{
+    seg(ct,pt.x,pt.y,eyX-50,eyY,pt.col,2,0.45,[5,3]);
+    arr(ct,pt.x,pt.y,eyX-50,eyY,pt.col,2,0.5);
+    const p2=((t*.45+i*.25+0.5)%1);
+    mvDot(ct,pt.x,pt.y,eyX-50,eyY,Math.min(p2*2,1),pt.col,4);
+  });
+  arr(ct,eyX+14,eyY-5,eyX+70,eyY-20,'#4caf50',2);lbl(ct,'시신경→뇌',eyX+74,eyY-20,'#4caf50',11);
+  const steps=[{x:W*.1,txt:'① 광원→물체',col:'#FFD000'},{x:W*.32,txt:'② 표면 난반사',col:'#FF8800'},{x:W*.56,txt:'③ 반사광→눈',col:'#e85d30'},{x:W*.8,txt:'④ 뇌 인식',col:'#4caf50'}];
+  ct.fillStyle='rgba(255,255,255,0.6)';ct.beginPath();ct.roundRect(10,H-42,W-20,32,8);ct.fill();
+  steps.forEach((s,i)=>{
+    lbl(ct,s.txt,s.x,H-26,s.col,10,'center',true);
+    if(i<steps.length-1){lbl(ct,'→',s.x+42,H-26,'#999',10,'center');}
+  });
+}
+
+function drawColor1(ct,W,H,t){
+  ct.fillStyle='#d8eeff';ct.fillRect(0,0,W,H*.55);ct.fillStyle='#e8d8a8';ct.fillRect(0,H*.55,W,H*.45);
+  sunShape(ct,60,60,18);lbl(ct,'백색광',60,92,'#333',10,'center');
+  const apX=W*.38,apBase=H*.55;
+  ct.fillStyle='#cc2222';ct.beginPath();ct.ellipse(apX,apBase-44,36,40,0,0,Math.PI*2);ct.fill();
+  ct.fillStyle='#228822';ct.fillRect(apX-3,apBase-87,6,16);ct.fillRect(apX+3,apBase-82,12,3);
+  lbl(ct,'빨간 사과',apX,apBase+16,'#333',12,'center');
+  const wvs=[{col:'#f05050',abs:false},{col:'#50cc50',abs:true,dy:-0.88,dx:0.12},{col:'#5088f0',abs:true,dy:-0.82,dx:-0.18}];
+  wvs.forEach((wv,wi)=>{
+    const off=wi*8-8;
+    const hx=apX+off,hy=apBase-38+wi*4;
+    const p1=((t*.45+wi*.33)%1);
+    if(p1<0.5) mvDot(ct,62,64,hx,hy,p1*2,wv.col,3.5);
+    seg(ct,62,64,hx,hy,wv.col,1.5,0.3);
+    if(!wv.abs){
+      const eyX=W*.75,eyY=H*.33;
+      const p2=((t*.45+wi*.33+0.5)%1);
+      if(p2>0) mvDot(ct,hx,hy,eyX-50,eyY,Math.min(p2*2,1),wv.col,4);
+      arr(ct,hx,hy,eyX-50,eyY,wv.col,2.5);
+      eyeShape(ct,eyX,eyY,48,29);lbl(ct,'눈',eyX,eyY+42,'#333',11,'center');
+      arr(ct,eyX+14,eyY,eyX+68,eyY-14,'#4caf50',2);lbl(ct,'"빨간색"',eyX+72,eyY-14,'#f05050',12,'left',true);
+    } else {
+      const al=42;
+      const ax=hx+wv.dx*al,ay=hy+wv.dy*al;
+      seg(ct,hx,hy,ax,ay,wv.col,1.5,0.25,[4,3]);dot(ct,ax,ay,4,'#aaa',0.4);lbl(ct,'흡수됨',ax+6,ay,'#999',10);
+    }
+  });
+  lbl(ct,'사과는 빨간빛만 반사 → 눈이 빨간색으로 인식',W*.5,H*.9,'#666',10,'center');
+}
+
+function drawLens1(ct,W,H,t){
+  ct.fillStyle='#f9f8f3';ct.fillRect(0,0,W,H);
+  const lx=W*.52,axY=H*.5,f=90;
+  const od=sv1.od1||180;
+  const obX=lx-od,obH=88;
+  seg(ct,28,axY,W-28,axY,'rgba(80,80,80,0.22)',1,[6,4]);
+  lbl(ct,'광축',W-26,axY-10,'#888',10);
+  ct.fillStyle='rgba(80,160,255,0.14)';ct.strokeStyle='#5599cc';ct.lineWidth=2;
+  ct.beginPath();ct.ellipse(lx,axY,10,68,0,0,Math.PI*2);ct.fill();ct.stroke();
+  lbl(ct,'볼록렌즈',lx,axY+80,'#555',10,'center');
+  dot(ct,lx+f,axY,5,'#ff8800',0.9);dot(ct,lx-f,axY,5,'#ff8800',0.9);
+  lbl(ct,'F',lx+f,axY+14,'#FF8800',10,'center');lbl(ct,'F',lx-f,axY+14,'#FF8800',10,'center');
+  ct.fillStyle='#e85d30';ct.fillRect(obX-5,axY-obH,10,obH);dot(ct,obX,axY-obH,7,'#e85d30');
+  lbl(ct,'물체',obX,axY+16,'#333',11,'center');
+  const id2=1/(1/f-1/(-od))*(-1);
+  const valid=id2>0&&isFinite(id2);
+  const imgX=lx+id2,imgH=valid?(obH*id2/od):0;
+  const tipX=obX,tipY=axY-obH;
+  const s1=[[tipX,tipY,lx,tipY],[lx,tipY,imgX,axY+imgH]];
+  const s2=[[tipX,tipY,lx,axY],[lx,axY,imgX,axY+imgH]];
+  const p1=(t*.4)%1;multiDot(ct,s1,p1,'#FFD000',4);
+  s1.forEach(s=>{seg(ct,s[0],s[1],s[2],s[3],'#FFD000',2,0.7);arr(ct,s[0],s[1],s[2],s[3],'#FFD000',2,0.65);});
+  const p2=(t*.4+0.5)%1;multiDot(ct,s2,p2,'#FF8800',4);
+  s2.forEach(s=>{seg(ct,s[0],s[1],s[2],s[3],'#FF8800',2,0.7);arr(ct,s[0],s[1],s[2],s[3],'#FF8800',2,0.65);});
+  if(valid&&imgX>lx+5&&imgX<W-20){
+    ct.fillStyle='#f06060';ct.fillRect(imgX-4,axY,8,-imgH);dot(ct,imgX,axY-imgH,7,'#f06060');
+    lbl(ct,'실상(도립)',imgX,axY+16,'#f06060',11,'center',true);
+  }
+  lbl(ct,`물체 거리:${od}  초점거리:${f}  상 거리:${valid?Math.round(id2):'∞'}`,W*.5,H*.92,'#666',10,'center');
+}
+
+// ===================== PANEL 2: 물속 굴절 =====================
+const sv2={depth:90,pos:40,eye:72};
+let t2=0;
+
+function drawWater2(W,H,t){
+  const cv2=document.getElementById('cv2');
+  const ct=cv2.getContext('2d');
+  ct.clearRect(0,0,W,H);
+  const waterY=H*.36;
+  ct.fillStyle='#d6edff';ct.fillRect(0,0,W,waterY);
+  const wg=ct.createLinearGradient(0,waterY,0,H);
+  wg.addColorStop(0,'#9fd0ee');wg.addColorStop(1,'#7bbee0');
+  ct.fillStyle=wg;ct.fillRect(0,waterY,W,H-waterY);
+  seg(ct,0,waterY,W,waterY,'rgba(60,140,200,0.4)',2);
+  for(let wx=10;wx<W;wx+=38){ct.fillStyle='rgba(255,255,255,0.4)';ct.beginPath();ct.ellipse(wx,waterY,13,4,0,0,Math.PI*2);ct.fill();}
+  lbl(ct,'공기 (n = 1.0)',12,waterY-16,'#666',10);
+  lbl(ct,'물 속 (n ≈ 1.33)',12,waterY+16,'#185FA5',10);
+  sunShape(ct,55,52);lbl(ct,'태양(광원)',55,82,'#333',10,'center');
+  const depth=sv2.depth,objX=W*(sv2.pos/100),objY=waterY+depth;
+  [objX-12,objX,objX+12].forEach((tx,i)=>{
+    seg(ct,58,58,tx,objY,'#FFD000',1,0.2);
+    const p=((t*.4+i*.33)%1)*.45;mvDot(ct,58,58,tx,objY,p/.45,'#FFD000',3.2);
+  });
+  ct.fillStyle='#ff8c42';ct.beginPath();ct.arc(objX,objY,13,0,Math.PI*2);ct.fill();
+  lbl(ct,'실제 물체',objX,objY+26,'#c04010',11,'center',true);
+  const eyeX=W*(sv2.eye/100),eyeY=H*.18;
+  const rayOff=[-14,0,14],rCols=['#42aaff','#60bbff','#30aaee'];
+  const surfHits=[],airDirs=[];
+  rayOff.forEach((dx)=>{
+    const rx=objX+dx;
+    const dxE=eyeX-rx,dyS=waterY-objY;
+    const hx=Math.max(20,Math.min(W-20,rx+(dxE/Math.abs(dyS))*Math.abs(dyS)*(Math.abs(dyS)/Math.abs(dyS))));
+    const finalHx=rx+(dxE/Math.abs(dyS))*Math.abs(dyS);
+    surfHits.push({x:Math.max(20,Math.min(W-20,finalHx)),y:waterY});
+    const inA=Math.atan2(finalHx-rx,waterY-objY);
+    const sinT=1.33*Math.sin(inA);
+    if(Math.abs(sinT)<1) airDirs.push({angle:Math.asin(sinT),valid:true});
+    else airDirs.push({valid:false});
+  });
+  rayOff.forEach((dx,ri)=>{
+    const rx=objX+dx,sh=surfHits[ri],ad=airDirs[ri];
+    if(!ad.valid) return;
+    const airLen=130+ri*12;
+    const ax=sh.x+Math.sin(ad.angle)*airLen,ay=sh.y-Math.cos(ad.angle)*airLen;
+    seg(ct,rx,objY,sh.x,sh.y,rCols[ri],2.2,0.75);arr(ct,rx,objY,sh.x,sh.y,rCols[ri],2.2,0.7);
+    seg(ct,sh.x,sh.y,ax,ay,rCols[ri],2.2,0.75);arr(ct,sh.x,sh.y,ax,ay,rCols[ri],2.2,0.7);
+    dot(ct,sh.x,sh.y,5,'#fff',0.8);
+    seg(ct,sh.x,sh.y-62,sh.x,sh.y+38,'rgba(80,80,80,0.25)',1,[5,4]);
+    if(ri===1){
+      lbl(ct,'법선',sh.x+4,sh.y-55,'#888',10);
+      const inD=Math.round(Math.atan2(sh.x-rx,sh.y-objY)*180/Math.PI);
+      const outD=Math.round(ad.angle*180/Math.PI);
+      lbl(ct,`입사각 ${inD}°`,sh.x-4,sh.y+28,'#42aaff',10,'right');
+      lbl(ct,`굴절각 ${outD}°`,sh.x+6,sh.y-28,'#1a6fa8',10,'left');
+    }
+    multiDot(ct,[[rx,objY,sh.x,sh.y],[sh.x,sh.y,ax,ay]],((t*.42+ri*.33)%1),rCols[ri],4.5);
+  });
+  if(airDirs[0].valid&&airDirs[2].valid){
+    const sh1=surfHits[0],sh2=surfHits[2],ad1=airDirs[0],ad2=airDirs[2];
+    const r1x=sh1.x+Math.sin(ad1.angle)*160,r1y=sh1.y-Math.cos(ad1.angle)*160;
+    const r2x=sh2.x+Math.sin(ad2.angle)*160,r2y=sh2.y-Math.cos(ad2.angle)*160;
+    const dxr=r2x-r1x,dyr=r2y-r1y,dxs=sh2.x-sh1.x,dys=sh2.y-sh1.y;
+    const den=dxr*dys-dyr*dxs;
+    if(Math.abs(den)>0.001){
+      const t3=((sh1.x-r1x)*dys-(sh1.y-r1y)*dxs)/den;
+      const appX=r1x+t3*dxr,appY=r1y+t3*dyr;
+      if(appY>waterY&&appY<H-10&&appX>10&&appX<W-10){
+        ct.save();ct.globalAlpha=0.45;ct.fillStyle='#f87171';ct.beginPath();ct.arc(appX,appY,11,0,Math.PI*2);ct.fill();ct.restore();
+        lbl(ct,'허상 위치',appX,appY+25,'#f87171',11,'center',true);
+        seg(ct,sh1.x,sh1.y,appX,appY,'#f87171',1.2,0.35,[5,4]);
+        seg(ct,sh2.x,sh2.y,appX,appY,'#f87171',1.2,0.35,[5,4]);
+        lbl(ct,`실제 깊이: ${Math.round(objY-waterY)}px`,appX+18,appY-10,'#666',10);
+        lbl(ct,`보이는 깊이: ${Math.round(appY-waterY)}px`,appX+18,appY+8,'#f87171',10);
+      }
+    }
+  }
+  eyeShape(ct,eyeX,eyeY,52,31);lbl(ct,'눈',eyeX,eyeY+45,'#333',11,'center');
+  arr(ct,eyeX+16,eyeY-6,eyeX+80,eyeY-22,'#4caf50',2);lbl(ct,'뇌 인식',eyeX+84,eyeY-22,'#4caf50',11);
+  const steps2=[{x:W*.10,txt:'① 광원→물체',col:'#FFD000'},{x:W*.32,txt:'② 물속 반사',col:'#42aaff'},{x:W*.54,txt:'③ 수면 굴절',col:'#60bbff'},{x:W*.75,txt:'④ 눈→뇌 인식',col:'#4caf50'}];
+  ct.fillStyle='rgba(255,255,255,0.65)';ct.beginPath();ct.roundRect(10,H-44,W-20,34,8);ct.fill();
+  steps2.forEach((s,i)=>{
+    lbl(ct,s.txt,s.x,H-27,s.col,10,'center',true);
+    if(i<steps2.length-1) lbl(ct,'→',s.x+45,H-27,'#aaa',10,'center');
+  });
+  lbl(ct,'made by jk lee',W-10,H-10,'#bbb',10,'right');
+}
+
+// ===================== MAIN LOOP =====================
+let activePanel=0;
+const panels=[0,1,2];
+let rafIds={};
+
+function loop0(){
+  const cv=document.getElementById('cv0');
+  if(!cv.offsetParent&&activePanel!==0){rafIds[0]=requestAnimationFrame(loop0);return;}
+  const{W,H,ct}=rz(cv,360);
+  ct.clearRect(0,0,W,H);
+  cur0.draw(ct,W,H,t0);
+  t0+=0.016;
+  rafIds[0]=requestAnimationFrame(loop0);
+}
+function loop1(){
+  const cv=document.getElementById('cv1');
+  if(!cv.offsetParent&&activePanel!==1){rafIds[1]=requestAnimationFrame(loop1);return;}
+  const{W,H,ct}=rz(cv,400);
+  ct.clearRect(0,0,W,H);
+  cur1.draw(ct,W,H,t1);
+  t1+=0.016;
+  rafIds[1]=requestAnimationFrame(loop1);
+}
+function loop2(){
+  const cv=document.getElementById('cv2');
+  if(!cv.offsetParent&&activePanel!==2){rafIds[2]=requestAnimationFrame(loop2);return;}
+  const{W,H,ct}=rz(cv,440);
+  drawWater2(W,H,t2);
+  t2+=0.016;
+  rafIds[2]=requestAnimationFrame(loop2);
+}
+
+function switchMain(i){
+  activePanel=i;
+  document.querySelectorAll('.main-tab').forEach((t,j)=>t.classList.toggle('on',j===i));
+  document.querySelectorAll('.panel').forEach((p,j)=>p.classList.toggle('on',j===i));
+}
+
+buildUI0();buildUI1();
+loop0();loop1();loop2();
+window.addEventListener('resize',()=>{});
+</script>
+</body>
+</html>
